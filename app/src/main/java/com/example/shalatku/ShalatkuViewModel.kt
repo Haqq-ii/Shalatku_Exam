@@ -53,16 +53,16 @@ class ShalatkuViewModel(
         // _uiState.donePrayers directly, so there is exactly one writer of this field.
         viewModelScope.launch {
             dao.observeByDate(today)
-                .catch { e -> _uiState.update { it.copy(errorMessage = e.message ?: "Couldn't read today's log") } }
-                .collect { entries -> /* unchanged */ }
+//                .catch { e -> _uiState.update { it.copy(errorMessage = e.message ?: "Couldn't read today's log") } }
+//                .collect { entries -> /* unchanged */ }
                 // TODO(Exam Task 1): this Flow has no error handling -- a Room read
                 // failure here currently crashes the app. Add a .catch { } operator
                 // (see PrayerLogDao.observeByDates below for the pattern) that updates
                 // _uiState.errorMessage instead of letting the exception propagate.
-//                .collect { entries ->
-//                    val done = entries.filter { it.isDone }.map { it.prayerName }
-//                    _uiState.update { it.copy(donePrayers = done) }
-//                }
+                .collect { entries ->
+                    val done = entries.filter { it.isDone }.map { it.prayerName }
+                    _uiState.update { it.copy(donePrayers = done) }
+                }
         }
         // Log screen: same table, grouped into the 7-day x 5-prayer grid. Order matches
         // LogScreen's Fixed(7)-column grid: one row per prayer, oldest day first.
@@ -147,9 +147,9 @@ class ShalatkuViewModel(
     private fun togglePrayer(name: String) {
         val isCurrentlyDone = _uiState.value.donePrayers.contains(name)
         viewModelScope.launch {
-            dao.observeByDate(today)
-                .catch { e -> _uiState.update { it.copy(errorMessage = e.message ?: "Couldn't read today's log") } }
-                .collect { entries -> /* unchanged */ }
+//            dao.observeByDate(today)
+//                .catch { e -> _uiState.update { it.copy(errorMessage = e.message ?: "Couldn't read today's log") } }
+//                .collect { entries -> /* unchanged */ }
             // TODO(Exam Task 1): no error handling -- a Room write failure here
             // currently crashes the app. Wrap this in a try/catch and update
             // _uiState.errorMessage on failure instead.
@@ -160,9 +160,9 @@ class ShalatkuViewModel(
     /** Clears every prayer's completed state for today in the DAO. */
     private fun clearPrayers() {
         viewModelScope.launch {
-            dao.observeByDate(today)
-                .catch { e -> _uiState.update { it.copy(errorMessage = e.message ?: "Couldn't read today's log") } }
-                .collect { entries -> /* unchanged */ }
+//            dao.observeByDate(today)
+//                .catch { e -> _uiState.update { it.copy(errorMessage = e.message ?: "Couldn't read today's log") } }
+//                .collect { entries -> /* unchanged */ }
             // TODO(Exam Task 1): same gap as togglePrayer above -- add error handling.
             dao.clearDate(today)
         }
