@@ -94,6 +94,7 @@ fun QiblaScreen(direction: Double?, modifier: Modifier = Modifier) {
  */
 @Composable
 private fun CompassFace(qiblaDirection: Double, deviceHeading: Float, modifier: Modifier = Modifier) {
+    val textMeasurer = rememberTextMeasurer()
     Box(modifier.size(260.dp), contentAlignment = Alignment.Center) {
         // Rotating the whole face by -heading is the one piece of math described in
         // QiblaScreen's doc comment above; everything drawn inside is at a fixed angle.
@@ -110,11 +111,11 @@ private fun CompassFace(qiblaDirection: Double, deviceHeading: Float, modifier: 
                     x = center.x + (radius - 24f) * kotlin.math.cos(rad).toFloat(),
                     y = center.y + (radius - 24f) * kotlin.math.sin(rad).toFloat()
                 )
-//                val measured = textMeasurer.measure(label, labelStyle)
-//                drawText(
-//                    textLayoutResult = measured,
-//                    topLeft = Offset(labelCenter.x - measured.size.width / 2f, labelCenter.y - measured.size.height / 2f)
-//                )
+                val measured = textMeasurer.measure(label, labelStyle)
+                drawText(
+                    textLayoutResult = measured,
+                    topLeft = Offset(labelCenter.x - measured.size.width / 2f, labelCenter.y - measured.size.height / 2f)
+                )
             }
 
 // then the arrow, same angle math but using qiblaDirection instead of a fixed list:
